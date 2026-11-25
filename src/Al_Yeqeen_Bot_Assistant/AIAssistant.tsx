@@ -2,10 +2,6 @@ import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { FiMinimize2, FiMaximize2 } from "react-icons/fi";
 import { IoCloseSharp } from "react-icons/io5";
-import dotenv from "dotenv";
-
-dotenv.config();
-import responseInfo from "./ResponseInformation";
 
 function AIAssistant() {
   const [userInput, setUserInput] = useState("");
@@ -14,9 +10,9 @@ function AIAssistant() {
   const [minimizeChat, setMinimizeChat] = useState(true);
   const [fetchingResponse, setFetchingResponse] = useState(false);
 
-  const [conversationArray, setConversationArray] = useState<[string, string][]>([
-    ["", "Welcome, what do you want to know about Suhud?"]
-  ]);
+  const [conversationArray, setConversationArray] = useState<
+    [string, string][]
+  >([["", "Welcome, what do you want to know about Suhud?"]]);
   const divRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -25,39 +21,36 @@ function AIAssistant() {
     }
   }, [conversationArray]);
 
-  const handleConversation = (userInput: string, response: string): [string, string][] => {
-    return [...conversationArray, [userInput, response] as [string, string]];
-  };
-
-  const apiKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY;
-
   const fetchData = async () => {
+    const question = userInput.trim();
+    if (!question || fetchingResponse) return;
+
     setFetchingResponse(true);
     setUserInput("");
     try {
-      const data = {
-        model: "gpt-4o-mini",
-        messages: [
-          { role: "developer", content: responseInfo },
-          { role: "user", content: userInput }
-        ]
-      };
-
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      const response = await fetch("/api/portfolio-assistant", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`
-        },
-        body: JSON.stringify(data)
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
       });
+      const result = await response.json();
+      if (!response.ok)
+        throw new Error(result.error || "The assistant is unavailable.");
 
-      const result = await res.json();
+      setConversationArray((current) => [
+        ...current,
+        [question, result.answer],
+      ]);
+    } catch {
+      setConversationArray((current) => [
+        ...current,
+        [
+          question,
+          "Sorry, I could not get a response just now. Please try again shortly.",
+        ],
+      ]);
+    } finally {
       setFetchingResponse(false);
-
-      setConversationArray(handleConversation(userInput, result.choices[0].message.content));
-    } catch (error) {
-      handleConversation(userInput, error instanceof Error ? error.message : "An unknown error occurred");
     }
   };
 
@@ -70,7 +63,12 @@ function AIAssistant() {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey && userInput !== "") {
+    if (
+      e.key === "Enter" &&
+      !e.shiftKey &&
+      userInput.trim() !== "" &&
+      !fetchingResponse
+    ) {
       e.preventDefault(); // Prevent new line in textarea
 
       fetchData();
@@ -84,15 +82,18 @@ function AIAssistant() {
       } flex items-center justify-end gap-1 md:h-[150px] md:w-[400px] w-[300px] fixed top-[40%] right-0 z-30 cursor-pointer pr-1`}
     >
       <div className="relative">
-        <div
+        <button
+          type="button"
+          aria-label="Open Suhud's portfolio assistant"
           onClick={() => setOpenChat(true)}
-          className="relative w-[106px] h-[103px] flex items-center justify-center hover:scale-110 transform duration-300 hover:cursor-pointer animate-bounce"
+          className="relative flex h-[103px] w-[106px] items-center justify-center transition-transform duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0097a7]"
         >
-          {/* Spinning Outer Circle */}
-          <div className="absolute md:h-[106px] md:w-[106px] h-[70px] w-[70px] border-4 border-b-slate-900 border-r-amber-500 border-t-[#0097a7] rounded-full animate-spin"></div>
+          <span
+            aria-hidden="true"
+            className="absolute h-[70px] w-[70px] animate-spin rounded-full border-4 border-b-slate-900 border-r-amber-500 border-t-[#0097a7] md:h-[106px] md:w-[106px]"
+          ></span>
 
-          {/* Centered Inner Circle */}
-          <div className="md:h-[100px] md:w-[100px] h-[60px] w-[60px] rounded-full flex items-center">
+          <span className="flex h-[60px] w-[60px] items-center rounded-full md:h-[100px] md:w-[100px]">
             <Image
               src="/suhudimage.jpeg"
               alt="AI Assistant"
@@ -100,14 +101,17 @@ function AIAssistant() {
               height={100}
               className="rounded-full object-cover border-2"
             />
-          </div>
-        </div>
+          </span>
+        </button>
       </div>
     </div>
   );
 
   const chatDialog = (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Suhud's portfolio assistant"
       className={`bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 border dark:border-gray-500 transition-colors rounded-xl ${
         minimizeChat
           ? "lg:h-[80%] lg:w-[25%] md:h-[70%] md:w-[25%] h-[80%] w-[80%] "
@@ -115,31 +119,43 @@ function AIAssistant() {
       } shadow-lg gap-2 pt-4 flex flex-col items-center justify-between fixed top-[10%] md:right-8 right-5 z-50`}
     >
       <div className="flex items-center justify-between w-full px-5">
-        <h1 className="text-[25px] font-extrabold">Suhud&apos;s Assistant</h1>
+        <h2 className="text-xl font-extrabold">Suhud&apos;s Assistant</h2>
         <div className="flex flex-row gap-3">
           {minimizeChat ? (
-            <FiMaximize2
-              title="Maximize Chat"
+            <button
+              type="button"
+              aria-label="Maximise chat"
               onClick={() => setMinimizeChat(false)}
-              className="cursor-pointer hover:bg-gray-200 hover:text-darkBlue3 h-[30px] w-[35px] p-1 text-lg rounded-full font-extrabold font-nunito flex justify-center items-center"
-            />
+              className="rounded-md p-1 hover:bg-gray-200 dark:hover:bg-gray-700"
+            >
+              <FiMaximize2 title="Maximize Chat" className="h-5 w-5" />
+            </button>
           ) : (
-            <FiMinimize2
-              title="Minimize Chat"
+            <button
+              type="button"
+              aria-label="Minimise chat"
               onClick={() => setMinimizeChat(true)}
-              className="cursor-pointer hover:bg-gray-200 hover:text-darkBlue3 h-[30px] w-[35px] p-1 text-lg rounded-full font-extrabold font-nunito flex justify-center items-center"
-            />
+              className="rounded-md p-1 hover:bg-gray-200 dark:hover:bg-gray-700"
+            >
+              <FiMinimize2 title="Minimize Chat" className="h-5 w-5" />
+            </button>
           )}
 
-          <IoCloseSharp
-            title="Close Chat"
+          <button
+            type="button"
+            aria-label="Close chat"
             onClick={() => setOpenChat(false)}
-            className="cursor-pointer hover:bg-red-600 hover:text-white h-[30px] w-[35px] p-1 text-lg rounded-full font-extrabold font-nunito flex justify-center items-center"
-          />
+            className="rounded-md p-1 hover:bg-red-600 hover:text-white"
+          >
+            <IoCloseSharp title="Close Chat" className="h-5 w-5" />
+          </button>
         </div>
       </div>
 
-      <div ref={divRef} className="p-4 flex-col flex gap-8 overflow-auto w-full h-[100%]">
+      <div
+        ref={divRef}
+        className="p-4 flex-col flex gap-8 overflow-auto w-full h-[100%]"
+      >
         {conversationArray.map(([prompt, response], index) => (
           <div key={index} className="flex-col flex gap-5 w-full">
             {prompt !== "" && (
@@ -195,7 +211,7 @@ function AIAssistant() {
         <div className="flex flex-row gap-5 justify-between items-center px-5">
           <button
             title="Ask"
-            disabled={userInput === ""}
+            disabled={userInput.trim() === "" || fetchingResponse}
             className={`bg-[#0097a7] text-white hover:bg-[#0097a7]/80 shadow-md rounded-full ${
               minimizeChat ? "w-1/2" : "text-[17px] w-1/3"
             } p-2 cursor-pointer font-bold disabled:cursor-not-allowed`}

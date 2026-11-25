@@ -1,66 +1,65 @@
-import { NextRequest } from "next/server";
 import nodemailer from "nodemailer";
 
-export async function OPTIONS() {
-  return new Response(null, {
-    status: 200,
-    headers: {
-      "Access-Control-Allow-Origin": "http://localhost:5173",
-      "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type"
-    }
-  });
-}
-
-export async function POST(req: NextRequest) {
+export async function POST(request: Request) {
   try {
-    // Parse the request body
-    const { name, senderEmail, message } = await req.json();
+    const body = await request.json();
+    const name =
+      typeof body.name === "string" ? body.name.trim().slice(0, 100) : "";
+    const senderEmail =
+      typeof body.senderEmail === "string" ? body.senderEmail.trim() : "";
+    const message = typeof body.message === "string" ? body.message.trim() : "";
 
-    // Validate required fields
     if (!message || !senderEmail) {
-      return new Response("Email and message are required", {
-        status: 400,
-        headers: { "Access-Control-Allow-Origin": "*" }
-      });
+      return Response.json(
+        { message: "Email and message are required." },
+        { status: 400 },
+      );
     }
 
-    // Basic email validation using regex
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(senderEmail)) {
-      return new Response("Invalid email format", { status: 400, headers: { "Access-Control-Allow-Origin": "*" } });
+    if (
+      !emailRegex.test(senderEmail) ||
+      senderEmail.length > 254 ||
+      message.length > 5000
+    ) {
+      return Response.json(
+        {
+          message: "Enter a valid email and a message under 5,000 characters.",
+        },
+        { status: 400 },
+      );
     }
 
-    // Create Nodemailer transporter
+    if (!process.env.EMAIL || !process.env.PASSWORD) {
+      return Response.json(
+        { message: "The contact form is not configured." },
+        { status: 503 },
+      );
+    }
+
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
         user: process.env.EMAIL,
-        pass: process.env.PASSWORD
-      }
+        pass: process.env.PASSWORD,
+      },
     });
 
-    // Configure mail options
     const mailOptions = {
-      from: senderEmail,
+      from: process.env.EMAIL,
+      replyTo: senderEmail,
       to: process.env.EMAIL,
-      subject: `Suhud Al-Yeqeen App Message from ${name}`,
-      text: `Hi Suhud. Please see the below message from ${name} || ${senderEmail}: \n\n${message}`
+      subject: `Portfolio message from ${name || senderEmail}`,
+      text: `Hi Suhud. Please see the below message from ${name} || ${senderEmail}: \n\n${message}`,
     };
 
-    // Send the email
     await transporter.sendMail(mailOptions);
-
-    // Return success response
-    return new Response(JSON.stringify({ message: "Email sent successfully. Thank you" }), {
-      status: 200,
-      headers: { "Access-Control-Allow-Origin": "*" }
-    });
+    return Response.json({ message: "Message sent successfully. Thank you." });
   } catch (error) {
-    // Log the error for debugging
     console.error("Error sending email:", error);
-
-    // Return error response
-    return new Response("Email not sent", { status: 500, headers: { "Access-Control-Allow-Origin": "*" } });
+    return Response.json(
+      { message: "Email not sent. Please try again later." },
+      { status: 500 },
+    );
   }
 }
