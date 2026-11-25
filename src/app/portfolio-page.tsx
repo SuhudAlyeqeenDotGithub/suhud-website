@@ -3,6 +3,7 @@
 import AIAssistant from "@/Al_Yeqeen_Bot_Assistant/AIAssistant";
 import {
   Award,
+  Check,
   Download,
   ExternalLink,
   Github,
@@ -52,7 +53,7 @@ const surface = "bg-white dark:bg-gray-900";
 const mutedText = "text-gray-600 dark:text-gray-400";
 
 export default function PortfolioPage() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [activeSection, setActiveSection] = useState("home");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -113,7 +114,8 @@ export default function PortfolioPage() {
     }
   };
 
-  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
+  const toggleTheme = () =>
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
 
   return (
     <div className="min-h-screen bg-white text-gray-900 transition-colors dark:bg-gray-950 dark:text-gray-100">
@@ -127,7 +129,9 @@ export default function PortfolioPage() {
           >
             <Image
               src={
-                theme === "dark" ? "/whitesuhudlogo.png" : "/tealsuhudlogo.png"
+                mounted && resolvedTheme === "dark"
+                  ? "/whitesuhudlogo.png"
+                  : "/tealsuhudlogo.png"
               }
               alt="Suhud"
               width={120}
@@ -144,7 +148,7 @@ export default function PortfolioPage() {
                 aria-current={
                   activeSection === item.id ? "location" : undefined
                 }
-                className={`rounded-md px-3 py-2 text-sm transition-colors ${activeSection === item.id ? "bg-[#0097a7] text-white" : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"}`}
+                className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${activeSection === item.id ? "bg-[#007c88] text-white" : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"}`}
               >
                 {item.label}
               </button>
@@ -156,7 +160,11 @@ export default function PortfolioPage() {
               aria-label="Toggle colour theme"
             >
               {mounted &&
-                (theme === "dark" ? <Sun size={19} /> : <Moon size={19} />)}
+                (resolvedTheme === "dark" ? (
+                  <Sun size={19} />
+                ) : (
+                  <Moon size={19} />
+                ))}
             </button>
           </div>
           <div className="flex items-center gap-2 lg:hidden">
@@ -167,7 +175,11 @@ export default function PortfolioPage() {
               aria-label="Toggle colour theme"
             >
               {mounted &&
-                (theme === "dark" ? <Sun size={19} /> : <Moon size={19} />)}
+                (resolvedTheme === "dark" ? (
+                  <Sun size={19} />
+                ) : (
+                  <Moon size={19} />
+                ))}
             </button>
             <button
               type="button"
@@ -204,7 +216,7 @@ export default function PortfolioPage() {
         <section id="home" className="scroll-mt-20 px-4 pb-20 pt-32 sm:pt-40">
           <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.25fr_0.75fr]">
             <div className="order-2 text-center lg:order-1 lg:text-left">
-              <p className="mb-4 text-sm font-semibold uppercase tracking-normal text-[#00838f] dark:text-[#35c2ca]">
+              <p className="mb-4 text-sm font-semibold uppercase tracking-normal text-[#007c88] dark:text-[#35c2ca]">
                 {profile.title}
               </p>
               <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-normal sm:text-5xl lg:text-6xl">
@@ -217,7 +229,7 @@ export default function PortfolioPage() {
                 <button
                   type="button"
                   onClick={() => scrollToSection("projects")}
-                  className="inline-flex items-center gap-2 rounded-md bg-[#0097a7] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#00838f]"
+                  className="inline-flex items-center gap-2 rounded-md bg-[#007c88] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#006772]"
                 >
                   Explore Projects <span aria-hidden="true">→</span>
                 </button>
@@ -289,12 +301,10 @@ export default function PortfolioPage() {
               {skillGroups.map((group) => (
                 <div
                   key={group.name}
-                  className="grid gap-3 py-5 sm:grid-cols-[220px_1fr] sm:gap-8"
+                  className="grid gap-1 py-5 sm:grid-cols-[220px_1fr] sm:items-start sm:gap-8"
                 >
-                  <h3 className="font-semibold">{group.name}</h3>
-                  <p className="leading-7 text-gray-600 dark:text-gray-300">
-                    {group.skills.join(" · ")}
-                  </p>
+                  <h3 className="font-semibold sm:pt-4">{group.name}</h3>
+                  <TechnologyTags items={group.skills} />
                 </div>
               ))}
             </div>
@@ -313,7 +323,7 @@ export default function PortfolioPage() {
             <div className="mt-12">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold uppercase tracking-normal text-[#00838f] dark:text-[#55cbd1]">
+                  <p className="text-sm font-semibold uppercase tracking-normal text-[#007c88] dark:text-[#55cbd1]">
                     Main SaaS Projects
                   </p>
                   <h3 className="mt-1 text-2xl font-bold">
@@ -332,38 +342,43 @@ export default function PortfolioPage() {
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <p className="text-sm font-semibold text-[#00838f] dark:text-[#55cbd1]">
+                        <p className="text-sm font-semibold text-[#007c88] dark:text-[#55cbd1]">
                           {project.type}
                         </p>
                         <h4 className="mt-1 text-2xl font-bold">
                           {project.name}
                         </h4>
                       </div>
-                      <span className="rounded-full border border-[#0097a7]/30 bg-[#0097a7]/10 px-3 py-1 text-xs font-semibold text-[#007c88] dark:text-[#71d7dc]">
+                      <span className="rounded-full border border-[#0097a7]/30 bg-[#0097a7]/10 px-3 py-1 text-xs font-semibold text-[#006772] dark:text-[#71d7dc]">
                         In development
                       </span>
                     </div>
                     <p className={`mt-4 leading-7 ${mutedText}`}>
                       {project.description}
                     </p>
-                    <ul className="mt-5 space-y-2 text-sm leading-6 text-gray-700 dark:text-gray-300">
+                    <p className="mt-6 border-t border-gray-200 pt-5 text-xs font-semibold uppercase text-gray-600 dark:border-gray-800 dark:text-gray-400">
+                      Highlights
+                    </p>
+                    <ul className="mt-3 space-y-3 text-sm leading-6 text-gray-700 dark:text-gray-300">
                       {project.highlights.map((highlight) => (
-                        <li key={highlight} className="flex gap-2">
-                          <span className="text-[#0097a7]">•</span>
+                        <li key={highlight} className="flex items-start gap-3">
+                          <Check
+                            size={16}
+                            aria-hidden="true"
+                            className="mt-1 shrink-0 text-[#007c88] dark:text-[#55cbd1]"
+                          />
                           <span>{highlight}</span>
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-5 text-xs font-semibold uppercase tracking-normal text-gray-500 dark:text-gray-400">
+                    <p className="mt-6 border-t border-gray-200 pt-5 text-xs font-semibold uppercase text-gray-600 dark:border-gray-800 dark:text-gray-400">
                       Technologies
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                      {project.technologies.join(" · ")}
-                    </p>
-                    <p className="mt-3 text-xs leading-5 text-gray-500 dark:text-gray-400">
+                    <TechnologyTags items={project.technologies} />
+                    <p className="mt-5 rounded-md border border-gray-200 bg-gray-50 px-3 py-2.5 text-xs leading-5 text-gray-600 dark:border-gray-800 dark:bg-gray-950/60 dark:text-gray-400">
                       {project.statusNote}
                     </p>
-                    <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+                    <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-5">
                       {project.repositories.map((repository) => (
                         <a
                           key={repository.label}
@@ -385,7 +400,7 @@ export default function PortfolioPage() {
               id="case-study"
               className="mt-16 scroll-mt-24 border-t border-gray-200 pt-10 dark:border-gray-800"
             >
-              <p className="text-sm font-semibold uppercase tracking-normal text-[#00838f] dark:text-[#55cbd1]">
+              <p className="text-sm font-semibold uppercase tracking-normal text-[#007c88] dark:text-[#55cbd1]">
                 Professional Work
               </p>
               <div className="mt-5 grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
@@ -400,40 +415,39 @@ export default function PortfolioPage() {
                   <p className="mt-5 text-xs font-semibold uppercase tracking-normal text-gray-500 dark:text-gray-400">
                     Technologies
                   </p>
-                  <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                    {caseStudy.technologies.join(" · ")}
-                  </p>
+                  <TechnologyTags items={caseStudy.technologies} />
                   <p className="mt-4 text-xs leading-5 text-gray-500 dark:text-gray-400">
                     Site and operational details are anonymised.
                   </p>
                 </div>
-                <div className="space-y-5">
+                <div className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white px-5 dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900 sm:px-6">
                   {caseStudy.sections.map((item) => (
-                    <div
-                      key={item.title}
-                      className="border-l-2 border-[#0097a7] pl-4"
-                    >
-                      <h4 className="font-semibold">{item.title}</h4>
+                    <div key={item.title} className="py-5">
+                      <h4 className="font-semibold text-[#007c88] dark:text-[#55cbd1]">
+                        {item.title}
+                      </h4>
                       <p className={`mt-1 text-sm leading-6 ${mutedText}`}>
                         {item.description}
                       </p>
                     </div>
                   ))}
-                  <div className="rounded-md bg-[#0097a7]/10 p-4 text-sm leading-6 text-gray-800 dark:text-gray-200">
-                    {caseStudy.outcome}
+                  <div className="py-5">
+                    <p className="rounded-md border-l-2 border-[#0097a7] bg-[#0097a7]/10 p-4 text-sm leading-6 text-gray-800 dark:text-gray-200">
+                      {caseStudy.outcome}
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
             <div className="mt-16 border-t border-gray-200 pt-10 dark:border-gray-800">
-              <p className="text-sm font-semibold uppercase tracking-normal text-[#00838f] dark:text-[#55cbd1]">
+              <p className="text-sm font-semibold uppercase tracking-normal text-[#007c88] dark:text-[#55cbd1]">
                 Other Projects
               </p>
               <div className="mt-5 grid gap-4 md:grid-cols-2">
                 {otherProjects.map((project) => (
                   <article
                     key={project.name}
-                    className={`${surface} flex gap-4 rounded-lg border border-gray-200 p-5 dark:border-gray-800`}
+                    className={`${surface} flex flex-col gap-4 rounded-lg border border-gray-200 p-5 shadow-sm dark:border-gray-800 sm:flex-row`}
                   >
                     {project.image && (
                       <Image
@@ -447,7 +461,7 @@ export default function PortfolioPage() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h4 className="font-bold">{project.name}</h4>
-                        <span className="text-xs text-gray-500">
+                        <span className="rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                           {project.status}
                         </span>
                       </div>
@@ -455,9 +469,7 @@ export default function PortfolioPage() {
                         {project.description}
                       </p>
                       {project.technologies.length > 0 && (
-                        <p className="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">
-                          {project.technologies.join(" · ")}
-                        </p>
+                        <TechnologyTags items={project.technologies} />
                       )}
                       {project.repository && (
                         <a
@@ -504,10 +516,14 @@ export default function PortfolioPage() {
                   in a real business environment, supporting analysis of
                   cleaning activity and footfall across commercial office sites.
                 </p>
-                <ul className="mt-5 space-y-3 text-sm leading-6 text-gray-700 dark:text-gray-300">
+                <ul className="mt-5 divide-y divide-gray-200 border-y border-gray-200 text-sm leading-6 text-gray-700 dark:divide-gray-800 dark:border-gray-800 dark:text-gray-300">
                   {automationWork.map((item) => (
-                    <li key={item} className="flex gap-3">
-                      <span className="mt-0.5 text-[#0097a7]">•</span>
+                    <li key={item} className="flex items-start gap-3 py-3">
+                      <Check
+                        size={16}
+                        aria-hidden="true"
+                        className="mt-1 shrink-0 text-[#007c88] dark:text-[#55cbd1]"
+                      />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -544,14 +560,14 @@ export default function PortfolioPage() {
                     <p className={`mt-1 text-sm ${mutedText}`}>2020 – 2024</p>
                   </div>
                 </div>
-                <ul className="mt-5 space-y-3 border-t border-gray-200 pt-5 text-sm leading-6 dark:border-gray-800">
+                <ul className="mt-5 divide-y divide-gray-200 border-t border-gray-200 text-sm leading-6 dark:divide-gray-800 dark:border-gray-800">
                   {education.map((item) => (
                     <li
                       key={item.name}
-                      className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5"
+                      className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 py-3"
                     >
                       <span>{item.name}</span>
-                      <span className="row-span-2 text-right font-semibold">
+                      <span className="row-span-2 text-right font-semibold text-[#007c88] dark:text-[#55cbd1]">
                         {item.grade}
                       </span>
                       <span className={`text-xs ${mutedText}`}>
@@ -565,9 +581,9 @@ export default function PortfolioPage() {
                 className={`${surface} rounded-lg border border-gray-200 p-6 dark:border-gray-800`}
               >
                 <h3 className="font-bold">Leadership &amp; Recognition</h3>
-                <div className="mt-4 space-y-4">
+                <div className="mt-4 divide-y divide-gray-200 border-y border-gray-200 dark:divide-gray-800 dark:border-gray-800">
                   {recognition.map((item) => (
-                    <div key={item.name} className="flex gap-3">
+                    <div key={item.name} className="flex gap-3 py-4">
                       <Award
                         size={18}
                         className="mt-0.5 shrink-0 text-[#0097a7]"
@@ -585,7 +601,7 @@ export default function PortfolioPage() {
                   href="/suhudayodejiyekinicv.pdf"
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-6 inline-flex items-center gap-2 rounded-md bg-[#0097a7] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#00838f]"
+                  className="mt-6 inline-flex items-center gap-2 rounded-md bg-[#007c88] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#006772]"
                 >
                   <Download size={17} /> Download CV
                 </a>
@@ -682,7 +698,7 @@ export default function PortfolioPage() {
                   <button
                     type="submit"
                     disabled={sending}
-                    className="w-full rounded-md bg-[#0097a7] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#00838f] disabled:cursor-wait disabled:opacity-60"
+                    className="w-full rounded-md bg-[#007c88] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#006772] disabled:cursor-wait disabled:opacity-60"
                   >
                     {sending ? "Sending…" : "Send Message"}
                   </button>
@@ -708,11 +724,19 @@ export default function PortfolioPage() {
                         rel={link.external ? "noreferrer" : undefined}
                         className="flex items-center gap-4 py-4 transition-colors hover:text-[#00838f] dark:hover:text-[#55cbd1]"
                       >
-                        <Icon size={20} className="shrink-0 text-[#0097a7]" />
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#0097a7]/10 text-[#007c88] dark:text-[#55cbd1]">
+                          <Icon size={18} aria-hidden="true" />
+                        </span>
                         <span className="flex-1 text-sm font-medium">
                           {link.label}
                         </span>
-                        <ExternalLink size={15} className="text-gray-400" />
+                        {link.external && (
+                          <ExternalLink
+                            size={15}
+                            aria-hidden="true"
+                            className="text-gray-500 dark:text-gray-400"
+                          />
+                        )}
                       </a>
                     );
                   })}
@@ -741,10 +765,25 @@ export default function PortfolioPage() {
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="text-center">
-      <p className="text-xs font-semibold uppercase tracking-normal text-[#00838f] dark:text-[#55cbd1]">
+      <p className="text-xs font-semibold uppercase tracking-normal text-[#007c88] dark:text-[#55cbd1]">
         {eyebrow}
       </p>
       <h2 className={`${sectionHeading} mt-2`}>{title}</h2>
     </div>
+  );
+}
+
+function TechnologyTags({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-3 flex flex-wrap gap-2">
+      {items.map((item) => (
+        <li
+          key={item}
+          className="rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+        >
+          {item}
+        </li>
+      ))}
+    </ul>
   );
 }
