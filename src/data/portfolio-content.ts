@@ -1,3 +1,18 @@
+export const profile = {
+  name: "Suhud Ayodeji Yekini",
+  title: "Software & Data Systems Engineer",
+  location: "London, UK",
+  headline: "Building software systems that solve real-world problems.",
+  summary:
+    "I build full-stack applications, backend systems and data-driven solutions. From designing APIs and data models to developing complete applications and automating complex workflows, I enjoy turning challenging problems into practical, reliable software.",
+  about: [
+    "I'm a Software & Data Systems Engineer based in London, interested in building applications and systems that make complex processes simpler and more effective.",
+    "My experience spans full-stack development, backend engineering, data processing and automation. I've worked on operational analytics systems in a professional environment while independently developing SaaS products involving multi-tenancy, authentication, permissions, database modelling and application architecture.",
+    "I enjoy tackling unfamiliar technical challenges, understanding how systems work beneath the surface and continuously improving the way I approach engineering. Good engineering is not just about writing code; it's about understanding the problem, making thoughtful decisions and building solutions that are reliable, maintainable and useful.",
+  ],
+  tagline: "Evolving through Technology, Code, Motivation and Fitness.",
+};
+
 export const saasProjects = [
   {
     name: "SuSchool",
@@ -118,8 +133,8 @@ export const otherProjects = [
     name: "Portfolio Assistant",
     status: "Supporting project",
     description:
-      "An OpenAI-powered assistant embedded in this portfolio to answer visitor questions about my professional background and engineering projects.",
-    technologies: ["Next.js", "TypeScript", "OpenAI API"],
+      "A locally powered portfolio assistant that matches visitor questions to maintained information about my professional background and engineering projects.",
+    technologies: ["Next.js", "TypeScript"],
     repository:
       "https://github.com/SuhudAlyeqeenDotGithub/SuhudAyodejiYekiniPortfolio",
     image: "/suhudbot.png",

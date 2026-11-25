@@ -24,6 +24,7 @@ import {
   education,
   experience,
   otherProjects,
+  profile,
   recognition,
   saasProjects,
   skillGroups,
@@ -204,16 +205,13 @@ export default function PortfolioPage() {
           <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.25fr_0.75fr]">
             <div className="order-2 text-center lg:order-1 lg:text-left">
               <p className="mb-4 text-sm font-semibold uppercase tracking-normal text-[#00838f] dark:text-[#35c2ca]">
-                Software &amp; Data Systems Engineer
+                {profile.title}
               </p>
               <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-normal sm:text-5xl lg:text-6xl">
-                Building software systems that solve real-world problems.
+                {profile.headline}
               </h1>
               <p className={`mt-6 max-w-2xl text-lg leading-8 ${mutedText}`}>
-                I build full-stack applications, backend systems and data-driven
-                solutions. From designing APIs and data models to developing
-                complete applications and automating complex workflows, I enjoy
-                turning challenging problems into practical, reliable software.
+                {profile.summary}
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
                 <button
@@ -234,24 +232,23 @@ export default function PortfolioPage() {
               <p
                 className={`mt-6 flex items-center justify-center gap-2 text-sm lg:justify-start ${mutedText}`}
               >
-                <MapPin size={16} className="text-[#0097a7]" /> London, UK
+                <MapPin size={16} className="text-[#0097a7]" />{" "}
+                {profile.location}
               </p>
             </div>
             <div className="order-1 mx-auto w-full max-w-sm lg:order-2">
               <div className="relative mx-auto aspect-[4/5] max-h-[440px] overflow-hidden rounded-2xl border border-[#0097a7]/30 bg-[#0097a7]/10">
                 <Image
                   src="/suhudimage.jpeg"
-                  alt="Suhud Ayodeji Yekini"
+                  alt={profile.name}
                   fill
                   priority
                   sizes="(max-width: 1024px) 90vw, 380px"
                   className="object-cover object-top"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-gray-950/80 to-transparent px-6 pb-5 pt-20 text-white">
-                  <p className="text-lg font-semibold">Suhud Ayodeji Yekini</p>
-                  <p className="mt-1 text-sm text-white/80">
-                    Software &amp; Data Systems Engineer
-                  </p>
+                  <p className="text-lg font-semibold">{profile.name}</p>
+                  <p className="mt-1 text-sm text-white/80">{profile.title}</p>
                 </div>
               </div>
             </div>
@@ -267,29 +264,16 @@ export default function PortfolioPage() {
             <div
               className={`${surface} mt-8 rounded-lg border border-gray-200 p-6 shadow-sm dark:border-gray-800 sm:p-9`}
             >
-              <p className="text-lg leading-8 text-gray-700 dark:text-gray-300">
-                I&apos;m a Software &amp; Data Systems Engineer based in London,
-                interested in building applications and systems that make
-                complex processes simpler and more effective.
-              </p>
-              <p className="mt-5 leading-7 text-gray-700 dark:text-gray-300">
-                My experience spans full-stack development, backend engineering,
-                data processing and automation. I&apos;ve worked on operational
-                analytics systems in a professional environment while
-                independently developing SaaS products involving multi-tenancy,
-                authentication, permissions, database modelling and application
-                architecture.
-              </p>
-              <p className="mt-5 leading-7 text-gray-700 dark:text-gray-300">
-                I enjoy tackling unfamiliar technical challenges, understanding
-                how systems work beneath the surface and continuously improving
-                the way I approach engineering. Good engineering is not just
-                about writing code; it&apos;s about understanding the problem,
-                making thoughtful decisions and building solutions that are
-                reliable, maintainable and useful.
-              </p>
+              {profile.about.map((paragraph, index) => (
+                <p
+                  key={paragraph}
+                  className={`${index === 0 ? "text-lg leading-8" : "mt-5 leading-7"} text-gray-700 dark:text-gray-300`}
+                >
+                  {paragraph}
+                </p>
+              ))}
               <p className="mt-8 border-l-4 border-[#0097a7] pl-4 text-lg font-semibold text-[#007c88] dark:text-[#55cbd1]">
-                Evolving through Technology, Code, Motivation and Fitness.
+                {profile.tagline}
               </p>
             </div>
           </div>

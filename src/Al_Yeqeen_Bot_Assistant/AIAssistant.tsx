@@ -2,17 +2,33 @@ import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { FiMinimize2, FiMaximize2 } from "react-icons/fi";
 import { IoCloseSharp } from "react-icons/io5";
+import { assistantWelcomeSuggestions } from "./chatbotKnowledge";
+import { getAssistantReply } from "./chatbotResponse";
+import type { AssistantIntentId } from "./chatbotKnowledge";
+
+interface ConversationEntry {
+  question: string | null;
+  response: string;
+  intentId: AssistantIntentId | null;
+  suggestions: readonly string[];
+}
 
 function AIAssistant() {
   const [userInput, setUserInput] = useState("");
   const [openChat, setOpenChat] = useState(false);
   const textAreaInput = useRef<HTMLTextAreaElement>(null);
   const [minimizeChat, setMinimizeChat] = useState(true);
-  const [fetchingResponse, setFetchingResponse] = useState(false);
-
+  const [isResponding, setIsResponding] = useState(false);
   const [conversationArray, setConversationArray] = useState<
-    [string, string][]
-  >([["", "Welcome, what do you want to know about Suhud?"]]);
+    ConversationEntry[]
+  >([
+    {
+      question: null,
+      response: "Welcome, what do you want to know about Suhud?",
+      intentId: null,
+      suggestions: assistantWelcomeSuggestions,
+    },
+  ]);
   const divRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -21,36 +37,35 @@ function AIAssistant() {
     }
   }, [conversationArray]);
 
-  const fetchData = async () => {
-    const question = userInput.trim();
-    if (!question || fetchingResponse) return;
+  const submitQuestion = (rawQuestion: string) => {
+    const question = rawQuestion.trim();
+    if (!question || isResponding) return;
 
-    setFetchingResponse(true);
+    const previousIntent = [...conversationArray]
+      .reverse()
+      .find((entry) => entry.intentId)?.intentId;
+    const reply = getAssistantReply(question, previousIntent);
+
+    setIsResponding(true);
     setUserInput("");
-    try {
-      const response = await fetch("/api/portfolio-assistant", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question }),
-      });
-      const result = await response.json();
-      if (!response.ok)
-        throw new Error(result.error || "The assistant is unavailable.");
-
+    requestAnimationFrame(() => {
       setConversationArray((current) => [
         ...current,
-        [question, result.answer],
-      ]);
-    } catch {
-      setConversationArray((current) => [
-        ...current,
-        [
+        {
           question,
-          "Sorry, I could not get a response just now. Please try again shortly.",
-        ],
+          response: reply.answer,
+          intentId: reply.intentId,
+          suggestions: reply.suggestions,
+        },
       ]);
-    } finally {
-      setFetchingResponse(false);
+      setIsResponding(false);
+    });
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey && userInput.trim() && !isResponding) {
+      e.preventDefault();
+      submitQuestion(userInput);
     }
   };
 
@@ -62,17 +77,69 @@ function AIAssistant() {
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (
-      e.key === "Enter" &&
-      !e.shiftKey &&
-      userInput.trim() !== "" &&
-      !fetchingResponse
-    ) {
-      e.preventDefault(); // Prevent new line in textarea
+  const renderConversation = () => (
+    <div
+      ref={divRef}
+      className="p-4 flex-col flex gap-8 overflow-auto w-full h-[100%]"
+    >
+      {conversationArray.map((entry, index) => (
+        <div
+          key={`${entry.intentId ?? "welcome"}-${index}`}
+          className="flex-col flex gap-5 w-full"
+        >
+          {entry.question && (
+            <div className="flex justify-end flex-col w-full gap-4">
+              <div className="flex flex-row items-center justify-end gap-2 font-bold">
+                <div>You</div>
+                <div className="h-[20px] w-[20px] bg-[#0097a7]/20 rounded-full shadow-md p-4 flex items-center justify-center text-lg font-bold">
+                  <p className="mt-1">Y</p>
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <div className="bg-[#0097a7]/10 p-2 rounded-md">
+                  <p>{entry.question}</p>
+                </div>
+              </div>
+            </div>
+          )}
 
-      fetchData();
-    }
+          <div className="flex flex-col justify-start w-full gap-3">
+            <div className="flex flex-row items-center justify-start gap-2 font-bold">
+              <Image
+                src="/suhudimage.jpeg"
+                alt="Portfolio assistant"
+                width={200}
+                height={200}
+                className="rounded-full h-[35px] w-[35px] object-cover shadow-md bg-amber-200"
+              />
+              <p>Suhud&apos;s Assistant</p>
+            </div>
+            <div className="p-2 rounded-md">
+              <p>{entry.response}</p>
+              {entry.suggestions.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {entry.suggestions.map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      disabled={isResponding}
+                      onClick={() => submitQuestion(suggestion)}
+                      className="rounded-full border border-[#0097a7]/30 px-3 py-1.5 text-left text-xs text-[#007c88] transition-colors hover:bg-[#0097a7]/10 disabled:opacity-50 dark:text-[#71d7dc]"
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
+  const handleAsk = () => {
+    submitQuestion(userInput);
   };
 
   const popUpPrompt = (
@@ -152,50 +219,15 @@ function AIAssistant() {
         </div>
       </div>
 
-      <div
-        ref={divRef}
-        className="p-4 flex-col flex gap-8 overflow-auto w-full h-[100%]"
-      >
-        {conversationArray.map(([prompt, response], index) => (
-          <div key={index} className="flex-col flex gap-5 w-full">
-            {prompt !== "" && (
-              <div className="flex justify-end flex-col w-full gap-4">
-                <div className="flex flex-row items-center justify-end gap-2 font-bold ">
-                  <div className="">You</div>
-                  <div className="h-[20px] w-[20px] bg-[#0097a7]/20 rounded-full shadow-md p-4 flex items-center justify-center text-lg font-bold">
-                    <p className="mt-1">Y</p>
-                  </div>
-                </div>
-                <div className="flex justify-end">
-                  <div className={`bg-[#0097a7]/10 p-2 rounded-md ]`}>
-                    <p>{prompt}</p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="flex flex-col justify-start w-full gap-3">
-              <div className="flex flex-row items-center justify-start gap-2 font-bold ">
-                <Image
-                  src="/suhudimage.jpeg"
-                  alt="AI Assistant"
-                  width={200}
-                  height={200}
-                  className="rounded-full h-[35px] w-[35px] object-cover shadow-md bg-amber-200"
-                />
-                <p className="">Suhud&apos;s Assistant</p>
-              </div>
-              <div className={`p-2 rounded-md`}>
-                <p>{response}</p>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      {renderConversation()}
       <div className="w-full p-4 flex flex-col gap-3 justify-center">
-        {fetchingResponse && (
-          <div className="animate-pulse bg-gray-300 rounded-md p-2 text-darkBlue3 flex gap-5 items-center justify-center font-bold">
-            Fetching Response about Suhud......
+        {isResponding && (
+          <div
+            className="animate-pulse rounded-md bg-[#0097a7]/10 p-2 text-[#007c88] flex gap-3 items-center justify-center font-semibold dark:text-[#71d7dc]"
+            role="status"
+            aria-live="polite"
+          >
+            Finding a relevant portfolio answer…
             <div className="w-6 h-6 border-4 border-r-amber-500 border-t-darkBlue2 border-l-cyan-500 rounded-full animate-spin"></div>
           </div>
         )}
@@ -211,11 +243,11 @@ function AIAssistant() {
         <div className="flex flex-row gap-5 justify-between items-center px-5">
           <button
             title="Ask"
-            disabled={userInput.trim() === "" || fetchingResponse}
+            disabled={userInput.trim() === "" || isResponding}
             className={`bg-[#0097a7] text-white hover:bg-[#0097a7]/80 shadow-md rounded-full ${
               minimizeChat ? "w-1/2" : "text-[17px] w-1/3"
             } p-2 cursor-pointer font-bold disabled:cursor-not-allowed`}
-            onClick={fetchData}
+            onClick={handleAsk}
           >
             Ask
           </button>
