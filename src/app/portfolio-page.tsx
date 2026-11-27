@@ -24,7 +24,6 @@ import {
   caseStudy,
   education,
   experience,
-  otherProjects,
   profile,
   recognition,
   saasProjects,
