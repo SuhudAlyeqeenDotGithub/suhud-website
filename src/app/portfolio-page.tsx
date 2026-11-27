@@ -301,7 +301,7 @@ export default function PortfolioPage() {
               {skillGroups.map((group) => (
                 <div
                   key={group.name}
-                  className="grid gap-1 py-5 sm:grid-cols-[220px_1fr] sm:items-start sm:gap-8"
+                  className="grid gap-1 py-2 sm:grid-cols-[220px_1fr] sm:items-start sm:gap-8"
                 >
                   <h3 className="font-semibold sm:pt-4">{group.name}</h3>
                   <TechnologyTags items={group.skills} />
@@ -437,54 +437,6 @@ export default function PortfolioPage() {
                     </p>
                   </div>
                 </div>
-              </div>
-            </div>
-            <div className="mt-16 border-t border-gray-200 pt-10 dark:border-gray-800">
-              <p className="text-sm font-semibold uppercase tracking-normal text-[#007c88] dark:text-[#55cbd1]">
-                Other Projects
-              </p>
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
-                {otherProjects.map((project) => (
-                  <article
-                    key={project.name}
-                    className={`${surface} flex flex-col gap-4 rounded-lg border border-gray-200 p-5 shadow-sm dark:border-gray-800 sm:flex-row`}
-                  >
-                    {project.image && (
-                      <Image
-                        src={project.image}
-                        alt=""
-                        width={96}
-                        height={80}
-                        className="h-20 w-24 shrink-0 rounded-md bg-gray-100 object-cover dark:bg-gray-800"
-                      />
-                    )}
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="font-bold">{project.name}</h4>
-                        <span className="rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                          {project.status}
-                        </span>
-                      </div>
-                      <p className={`mt-2 text-sm leading-6 ${mutedText}`}>
-                        {project.description}
-                      </p>
-                      {project.technologies.length > 0 && (
-                        <TechnologyTags items={project.technologies} />
-                      )}
-                      {project.repository && (
-                        <a
-                          href={project.repository}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#007c88] hover:underline dark:text-[#55cbd1]"
-                        >
-                          <Github size={15} /> Repository{" "}
-                          <ExternalLink size={13} />
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                ))}
               </div>
             </div>
           </div>

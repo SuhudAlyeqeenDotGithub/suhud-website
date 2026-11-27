@@ -30,21 +30,24 @@ export const saasProjects = [
       "TypeScript",
       "Express.js",
       "MongoDB",
+      "Mongoose",
       "Socket.IO",
       "TanStack Query",
       "Redux",
       "Vitest",
       "React Testing Library",
+      "Docker",
+      "Firebase",
     ],
     statusNote:
-      "Active development. The public frontend repository demonstrates curriculum, attendance and access-management workflows; this is not presented as a launched product.",
+      "Active development. This is a private repository. Contact me for questions regarding access.",
     repositories: [
       {
-        label: "Frontend",
+        label: "Private Frontend",
         url: "https://github.com/SuhudAlyeqeenDotGithub/suschool-frontend",
       },
       {
-        label: "Backend",
+        label: "Private Backend",
         url: "https://github.com/SuhudAlyeqeenDotGithub/suschool-backend",
       },
     ],
@@ -69,16 +72,18 @@ export const saasProjects = [
       "SQLAlchemy",
       "Alembic",
       "TanStack Query",
+      "Docker",
+      "Firebase",
     ],
     statusNote:
-      "Active development. Billing, permission and dashboard behaviour in the inspected frontend is prototype/demo functionality; do not treat it as a launched service.",
+      "Active development. This is a private repository. Contact me for questions regarding access.",
     repositories: [
       {
-        label: "Frontend",
+        label: "Private Frontend",
         url: "https://github.com/SuhudAlyeqeenDotGithub/gleynr-frontend",
       },
       {
-        label: "Backend",
+        label: "Private Backend",
         url: "https://github.com/SuhudAlyeqeenDotGithub/gleynr-backend",
       },
     ],
@@ -204,25 +209,27 @@ export const skillGroups = [
   {
     name: "Tools & Libraries",
     skills: [
-      "Git",
-      "GitHub",
       "Zod",
       "Pydantic",
       "Alembic",
       "Google Apps Script",
       "GitHub Copilot",
-      "v0",
+      "Vercel V0",
     ],
   },
   {
     name: "Engineering Concepts",
     skills: [
       "SaaS Architecture",
-      "Data Modelling",
+      "Database Design",
       "System Design",
       "Authentication",
       "Role-Based Access Control (RBAC)",
     ],
+  },
+  {
+    name: "DevOps & Deployment",
+    skills: ["Docker", "Google Cloud", "Vercel"],
   },
 ];
 
